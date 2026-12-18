@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Une invitation spéciale pour toi... 💖</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Poppins"', 'sans-serif'],
+                    },
+                    colors: {
+                        blush: '#fce4ec',
+                        cream: '#fff9f5',
+                        rosePrimary: '#d81b60',
+                        roseDeep: '#b02a5b',
+                        roseDark: '#5e1d36',
+                        gold: '#c8a24a',
+                        goldSoft: '#e8d284',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Animated soft romantic gradient background */
+        body {
+            background: linear-gradient(-45deg, #fff9f5, #fce4ec, #f7dbe6, #fff2e6);
+            background-size: 400% 400%;
+            animation: romanticBg 18s ease infinite;
+            overflow: hidden;
+            touch-action: pan-y;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes romanticBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Background petals & Confetti canvases */
+        #bg-canvas, #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+        #bg-canvas { z-index: 0; }
+        #confetti-canvas { z-index: 60; }
+
+        /* Glassmorphic slide card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.76);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(200, 162, 74, 0.28);
+            box-shadow: 0 24px 60px -18px rgba(176, 42, 91, 0.16),
+                        0 4px 16px rgba(200, 162, 74, 0.08);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(200, 162, 74, 0.3);
+            box-shadow: 0 8px 24px -8px rgba(176, 42, 91, 0.15);
+        }
+
+        /* Slide transitions */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 5.25rem 1.25rem 5.25rem 1.25rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(22px) scale(0.97);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.6s ease;
+            z-index: 10;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            z-index: 20;
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-44px) scale(0.96);
+        }
+
+        .slide.exit-right {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(44px) scale(0.96);
+        }
+
+        /* Staggered inner animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .slide.active .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .slide.active .delay-1 { transition-delay: 0.1s; }
+        .slide.active .delay-2 { transition-delay: 0.24s; }
+        .slide.active .delay-3 { transition-delay: 0.38s; }
+        .slide.active .delay-4 { transition-delay: 0.52s; }
+
+        /* Activity card selection state */
+        .activity-card {
+            transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .activity-card.selected {
+            background: rgba(176, 42, 91, 0.08);
+            border-color: #b02a5b;
+            box-shadow: 0 12px 26px -10px rgba(176, 42, 91, 0.28);
+            transform: translateY(-2px);
+        }
+        .activity-card.selected .act-check {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Equalizer bars */
+        .eq-bar {
+            width: 3px;
+            background-color: #b02a5b;
+            border-radius: 999px;
+            height: 4px;
+            animation: eqPulse 0.9s ease-in-out infinite;
+        }
+        .eq-paused .eq-bar {
+            animation: none !important;
+            height: 4px !important;
+        }
+        .eq-bar:nth-child(1) { animation-delay: 0s; }
+        .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.1s; }
+
+        @keyframes eqPulse {
+            0%, 100% { height: 4px; }
+            50% { height: 15px; }
+        }
+
+        /* Subtle heartbeat */
+        .heartbeat {
+            animation: heartbeat 2.2s ease-in-out infinite;
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.12); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.08); }
+            70% { transform: scale(1); }
+        }
+
+        /* Gold divider */
+        .gold-divider {
+            height: 1px;
+            width: 78px;
+            background: linear-gradient(90deg, transparent, #c8a24a, transparent);
+        }
+
+        /* Modal transitions */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            transform: translateY(16px) scale(0.97);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.open .modal-panel {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Tab button active state */
+        .modal-tab.active {
+            background-color: #b02a5b;
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(176, 42, 91, 0.35);
+        }
+
+        /* Playful Maybe button */
+        #btn-no {
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+
+        /* Soft custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(176, 42, 91, 0.26); border-radius: 999px; }
+    </style>
+</head>
+<body class="font-sans text-roseDark h-screen w-screen relative select-none antialiased">
+
+    <!-- Background floating petals/hearts -->
+    <canvas id="bg-canvas"></canvas>
+    <!-- Confetti burst on Yes -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- TOP CONTROLS -->
+    <header class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 sm:px-8 py-4 pointer-events-none">
+        <!-- Top-Left: Customize Button + Slide Counter -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="open-modal-btn" type="button"
+                class="glass-pill flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-medium text-roseDeep hover:bg-white transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                </svg>
+                <span>Personnaliser</span>
+            </button>
+
+            <div class="glass-pill px-3 py-2 rounded-full text-xs font-medium text-roseDark/80 tracking-wider">
+                <span id="slide-counter">1 / 5</span>
+            </div>
+        </div>
+
+        <!-- Top-Right: Floating Music Player Pill -->
+        <div class="flex items-center gap-1.5 glass-pill pl-3 pr-2 py-1.5 rounded-full pointer-events-auto">
+            <button id="music-toggle-btn" type="button" title="Lecture / Pause"
+                class="flex items-center gap-2 text-xs font-medium text-roseDeep hover:opacity-80 transition-opacity focus:outline-none">
+                <div id="eq-bars" class="flex items-end gap-[2.5px] h-4 w-5 eq-paused">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </div>
+                <span id="music-track-name" class="hidden sm:inline max-w-[130px] truncate">Piano Doux</span>
+            </button>
+
+            <div class="hidden md:flex items-center pl-1 pr-1">
+                <input id="header-volume-slider" type="range" min="0" max="1" step="0.01" value="0.55"
+                    aria-label="Volume"
+                    class="w-16 accent-roseDeep h-1 bg-roseDeep/20 rounded-lg cursor-pointer">
+            </div>
+
+            <button id="music-mute-btn" type="button" title="Couper / Activer le son"
+                class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-roseDeep/10 text-roseDeep transition-colors">
+                <svg id="mute-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M12 6l-4 4H4v4h4l4 4V6z" />
+                </svg>
+                <svg id="mute-icon-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN SLIDES CONTAINER -->
+    <main id="slides-container" class="relative w-full h-full">
+
+        <!-- SLIDE 1: Accueil -->
+        <section class="slide active" data-index="0">
+            <div class="glass-card rounded-[2rem] w-full max-w-2xl px-6 py-10 sm:px-12 sm:py-14 text-center flex flex-col items-center">
+                <div class="reveal delay-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blush/90 border border-gold/30 text-[11px] uppercase tracking-[0.2em] text-gold font-semibold mb-6">
+                    <span>Une petite attention</span>
+                </div>
+
+                <h1 id="view-cover-title" class="reveal delay-2 font-serif text-4xl sm:text-6xl font-semibold text-roseDark leading-tight mb-3">
+                    Pour toi
+                </h1>
+
+                <div class="reveal delay-2 gold-divider my-4"></div>
+
+                <p id="view-cover-subtitle" class="reveal delay-3 text-sm sm:text-base text-roseDark/75 max-w-md leading-relaxed mb-8">
+                    J'ai préparé une petite surprise en quelques diapositives... Installe-toi confortablement et clique sur Commencer ✨
+                </p>
+
+                <button id="btn-start" type="button"
+                    class="reveal delay-4 px-8 py-3.5 rounded-full bg-roseDeep text-white text-sm sm:text-base font-medium shadow-lg shadow-roseDeep/25 hover:bg-rosePrimary hover:scale-105 transition-all active:scale-95 flex items-center gap-2">
+                    <span>Commencer</span>
+                    <span>💖</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: Le message -->
+        <section class="slide" data-index="1">
+            <div class="glass-card rounded-[2rem] w-full max-w-xl px-7 py-10 sm:px-12 sm:py-12 text-center relative overflow-hidden">
+                <div class="absolute -top-8 -right-8 w-28 h-28 rounded-full bg-blush blur-2xl opacity-75 pointer-events-none"></div>
+                <div class="absolute -bottom-8 -left-8 w-28 h-28 rounded-full bg-goldSoft/40 blur-2xl opacity-65 pointer-events-none"></div>
+
+                <div class="reveal delay-1 text-4xl mb-4 heartbeat inline-block">💌</div>
+
+                <h2 id="view-msg-title" class="reveal delay-1 font-serif text-3xl sm:text-4xl font-semibold text-roseDark mb-4">
+                    Un petit mot pour toi
+                </h2>
+
+                <div class="reveal delay-2 gold-divider mx-auto mb-6"></div>
+
+                <p id="view-message" class="reveal delay-3 font-serif italic text-lg sm:text-xl text-roseDeep leading-relaxed mb-6">
+                    « Chaque moment passé avec toi rend mes journées plus douces et plus lumineuses. Alors j'avais juste envie de mettre le temps sur pause et de nous offrir une journée entière rien qu'à deux. »
+                </p>
+
+                <p id="view-sender-preview" class="reveal delay-4 text-xs sm:text-sm font-medium text-gold tracking-wide">
+                    — De quelqu'un qui pense fort à toi
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: Le choix de l'activité -->
+        <section class="slide" data-index="2">
+            <div class="glass-card rounded-[2rem] w-full max-w-3xl px-5 py-7 sm:px-9 sm:py-9 text-center flex flex-col max-h-full">
+                <p class="reveal delay-1 text-[11px] uppercase tracking-[0.22em] text-gold font-semibold mb-1.5">
+                    Fais ton choix
+                </p>
+                <h2 id="view-act-title" class="reveal delay-1 font-serif text-2xl sm:text-4xl font-semibold text-roseDark mb-2">
+                    Quelle activité te ferait plaisir ?
+                </h2>
+                <p class="reveal delay-2 text-xs sm:text-sm text-roseDark/70 mb-5">
+                    Clique sur la carte de ton choix pour composer notre programme :
+                </p>
+
+                <div id="activities-grid" class="reveal delay-3 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1 flex-1">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: La date / le détail -->
+        <section class="slide" data-index="3">
+            <div class="glass-card rounded-[2rem] w-full max-w-xl px-7 py-9 sm:px-10 sm:py-11 text-center">
+                <p class="reveal delay-1 text-[11px] uppercase tracking-[0.22em] text-gold font-semibold mb-1.5">
+                    Les détails
+                </p>
+                <h2 id="view-detail-title" class="reveal delay-1 font-serif text-3xl sm:text-4xl font-semibold text-roseDark mb-5">
+                    Notre rendez-vous
+                </h2>
+
+                <div class="reveal delay-2 gold-divider mx-auto mb-6"></div>
+
+                <div class="reveal delay-3 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left mb-5">
+                    <div class="rounded-2xl bg-cream/90 border border-gold/25 p-4">
+                        <div class="text-[11px] uppercase tracking-wider text-gold font-semibold mb-1">📅 Quand</div>
+                        <div id="view-date" class="font-medium text-sm sm:text-base text-roseDark">Ce samedi</div>
+                    </div>
+                    <div class="rounded-2xl bg-cream/90 border border-gold/25 p-4">
+                        <div class="text-[11px] uppercase tracking-wider text-gold font-semibold mb-1">📍 Heure & Lieu</div>
+                        <div id="view-time-place" class="font-medium text-sm sm:text-base text-roseDark">14h00 • Je viens te chercher</div>
+                    </div>
+                </div>
+
+                <p id="view-detail-note" class="reveal delay-3 text-xs sm:text-sm text-roseDark/75 italic mb-5">
+                    Prends juste ton plus beau sourire, je m'occupe du reste ✨
+                </p>
+
+                <div class="reveal delay-4 rounded-2xl bg-blush/65 border border-roseDeep/15 p-4 text-left">
+                    <div class="text-[11px] uppercase tracking-wider text-roseDeep font-semibold mb-2">✨ Activité sélectionnée :</div>
+                    <div id="view-selected-recap" class="flex flex-wrap gap-2 text-xs text-roseDark">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: La grande question -->
+        <section class="slide" data-index="4">
+            <div class="glass-card rounded-[2rem] w-full max-w-xl px-7 py-9 sm:px-12 sm:py-11 text-center relative">
+                <!-- Question State -->
+                <div id="question-state">
+                    <div class="reveal delay-1 text-5xl mb-3 heartbeat inline-block">🌹</div>
+                    <h2 id="view-final-question" class="reveal delay-2 font-serif text-3xl sm:text-4xl font-semibold text-roseDark leading-snug mb-3">
+                        Veux-tu passer une journée ensemble ?
+                    </h2>
+
+                    <div id="question-activity-recap" class="reveal delay-2 flex flex-wrap justify-center gap-2 mb-5"></div>
+
+                    <!-- Optional sweet note input -->
+                    <div class="reveal delay-2 max-w-sm mx-auto mb-5 text-left">
+                        <label for="inp-guest-note" class="block text-[11px] font-medium text-roseDark/65 mb-1.5 text-center">
+                            Un petit mot doux ou une envie particulière ? (optionnel)
+                        </label>
+                        <textarea id="inp-guest-note" rows="2" placeholder="Écris-moi ce que tu as envie de dire... 💌"
+                            class="w-full px-3.5 py-2 rounded-2xl bg-white/85 border border-gold/30 text-xs sm:text-sm text-roseDark placeholder:text-roseDark/40 focus:outline-none focus:border-roseDeep resize-none"></textarea>
+                    </div>
+
+                    <div class="reveal delay-3 flex flex-col sm:flex-row items-center justify-center gap-3 min-h-[60px] relative">
+                        <button id="btn-yes" type="button"
+                            class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-roseDeep text-white text-sm sm:text-base font-semibold shadow-lg shadow-roseDeep/30 hover:bg-rosePrimary hover:scale-105 transition-all active:scale-95">
+                            Oui, avec plaisir ! 💖
+                        </button>
+
+                        <button id="btn-no" type="button"
+                            class="w-full sm:w-auto px-6 py-3 rounded-full bg-white/85 text-roseDark/75 border border-roseDeep/20 text-sm font-medium hover:bg-white shadow-sm">
+                            Peut-être...
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Confirmation State -->
+                <div id="accepted-state" class="hidden">
+                    <div class="text-5xl mb-3 heartbeat inline-block">🥰</div>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-roseDark mb-3">
+                        C'est un grand OUI !
+                    </h2>
+                    <div class="gold-divider mx-auto my-4"></div>
+                    <p class="text-sm sm:text-base text-roseDark/80 leading-relaxed mb-4">
+                        J'ai tellement hâte de partager cette journée avec toi. Voici notre programme :
+                    </p>
+                    <div id="confirmed-activities" class="flex flex-wrap justify-center gap-2 mb-4"></div>
+                    <p id="confirmed-date-place" class="text-xs text-roseDark/70 mb-4"></p>
+                    <p id="confirmed-signature" class="font-serif italic text-lg text-roseDeep mb-2"></p>
+                    <p id="response-status" class="text-[11px] font-medium text-gold min-h-[18px] mb-4 hidden"></p>
+
+                    <button id="btn-more-confetti" type="button"
+                        class="px-5 py-2 rounded-full border border-gold/50 text-xs font-medium text-gold hover:bg-gold/10 transition-colors">
+                        ✨ Relancer les confettis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <footer class="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between px-4 sm:px-8 py-4 max-w-4xl mx-auto pointer-events-none">
+        <button id="btn-prev" type="button" disabled
+            class="glass-pill pointer-events-auto flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-roseDeep disabled:opacity-35 disabled:pointer-events-none hover:bg-white transition-all active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+            <span class="hidden sm:inline">Précédent</span>
+        </button>
+
+        <!-- Progress Dots -->
+        <div id="progress-dots" class="pointer-events-auto flex items-center gap-2"></div>
+
+        <button id="btn-next" type="button"
+            class="pointer-events-auto flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-roseDeep text-white text-xs sm:text-sm font-medium shadow-md shadow-roseDeep/25 disabled:opacity-35 disabled:pointer-events-none hover:bg-rosePrimary transition-all active:scale-95">
+            <span>Suivant</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+        </button>
+    </footer>
+
+    <!-- CUSTOMIZE MODAL -->
+    <div id="customize-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-roseDark/30 backdrop-blur-sm">
+        <div class="modal-panel bg-cream rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl border border-gold/35 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gold/20 bg-white/75 shrink-0">
+                <div>
+                    <h3 class="font-serif text-xl sm:text-2xl font-semibold text-roseDark">Personnaliser</h3>
+                    <p class="text-[11px] text-roseDark/60">Modifie les textes, la musique, les activités et les réponses</p>
+                </div>
+                <button id="close-modal-btn" type="button" aria-label="Fermer"
+                    class="w-8 h-8 rounded-full hover:bg-blush flex items-center justify-center text-roseDeep transition-colors">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="px-6 pt-4 pb-2 shrink-0">
+                <div class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-blush/60 border border-gold/20">
+                    <button type="button" data-tab="textes" class="modal-tab active py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-roseDark transition-all">
+                        Textes
+                    </button>
+                    <button type="button" data-tab="musique" class="modal-tab py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-roseDark transition-all">
+                        Musique
+                    </button>
+                    <button type="button" data-tab="activites" class="modal-tab py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-roseDark transition-all">
+                        Activités
+                    </button>
+                    <button type="button" data-tab="reponses" class="modal-tab py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-roseDark transition-all">
+                        Réponses
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Tab Body -->
+            <div class="px-6 py-3 overflow-y-auto flex-1 space-y-4">
+
+                <!-- TAB 1: TEXTES -->
+                <div id="tab-textes" class="tab-content space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">Prénom invité(e)</label>
+                            <input id="inp-recipient" type="text" placeholder="Ex : Léa"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">Ta signature</label>
+                            <input id="inp-sender" type="text" placeholder="Ex : Lucas"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">Titre d'accueil (Slide 1)</label>
+                        <input id="inp-cover-title" type="text"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">Sous-titre (Slide 1)</label>
+                        <input id="inp-cover-subtitle" type="text"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">Titre du message (Slide 2)</label>
+                        <input id="inp-msg-title" type="text"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">Mot doux (Slide 2)</label>
+                        <textarea id="inp-message" rows="3"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep resize-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">Date (Slide 4)</label>
+                            <input id="inp-date" type="text"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">Heure & Lieu (Slide 4)</label>
+                            <input id="inp-time-place" type="text"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">Petit détail (Slide 4)</label>
+                        <input id="inp-detail-note" type="text"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-1">La grande question (Slide 5)</label>
+                        <input id="inp-final-question" type="text"
+                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                    </div>
+                </div>
+
+                <!-- TAB 2: MUSIQUE -->
+                <div id="tab-musique" class="tab-content hidden space-y-4">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-roseDeep mb-2">Mélodies intégrées</p>
+                        <div class="grid grid-cols-1 gap-2">
+                            <button type="button" data-track="piano"
+                                class="track-card flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-gold/30 text-left text-xs sm:text-sm font-medium text-roseDark hover:border-roseDeep transition-all">
+                                <span>🎹 Piano Doux</span>
+                                <span class="track-indicator w-3 h-3 rounded-full bg-roseDeep"></span>
+                            </button>
+                            <button type="button" data-track="musicbox"
+                                class="track-card flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-gold/30 text-left text-xs sm:text-sm font-medium text-roseDark hover:border-roseDeep transition-all">
+                                <span>✨ Boîte à Musique</span>
+                                <span class="track-indicator w-3 h-3 rounded-full bg-roseDeep opacity-0"></span>
+                            </button>
+                            <button type="button" data-track="pad"
+                                class="track-card flex items-center justify-between px-4 py-3 rounded-2xl bg-white border border-gold/30 text-left text-xs sm:text-sm font-medium text-roseDark hover:border-roseDeep transition-all">
+                                <span>🌅 Nappe Romantique</span>
+                                <span class="track-indicator w-3 h-3 rounded-full bg-roseDeep opacity-0"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-blush/55 border border-gold/25 space-y-2.5">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep">
+                            Importer ta propre musique (.mp3, .wav, .m4a)
+                        </label>
+                        <input id="inp-audio-file" type="file" accept="audio/*"
+                            class="block w-full text-xs text-roseDark file:mr-3 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-roseDeep file:text-white hover:file:bg-rosePrimary cursor-pointer">
+                        <p id="custom-audio-info" class="text-[11px] text-roseDark/70 italic hidden"></p>
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-1">
+                        <button id="modal-test-play-btn" type="button"
+                            class="px-4 py-2 rounded-full bg-roseDeep text-white text-xs font-medium hover:bg-rosePrimary transition-colors shrink-0">
+                            ▶ Tester
+                        </button>
+                        <div class="flex-1 flex items-center gap-2">
+                            <span class="text-xs text-roseDark/70">Volume</span>
+                            <input id="modal-volume-slider" type="range" min="0" max="1" step="0.01" value="0.55"
+                                class="w-full accent-roseDeep h-1.5 bg-roseDeep/20 rounded-lg cursor-pointer">
+                            <span id="modal-volume-pct" class="text-xs font-medium text-roseDeep w-9 text-right">55%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: ACTIVITÉS -->
+                <div id="tab-activites" class="tab-content hidden space-y-3">
+                    <div id="activities-editor" class="space-y-2.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                    <button id="btn-add-activity" type="button"
+                        class="w-full py-2.5 rounded-2xl border border-dashed border-roseDeep/45 text-xs font-semibold text-roseDeep hover:bg-blush/60 transition-colors">
+                        + Ajouter une activité
+                    </button>
+                </div>
+
+                <!-- TAB 4: RÉPONSES (Formspree OU Web3Forms) -->
+                <div id="tab-reponses" class="tab-content hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-blush/55 border border-gold/25 space-y-1.5 text-xs text-roseDark/80 leading-relaxed">
+                        <p class="font-semibold text-roseDeep">Recevoir sa réponse automatiquement 💌</p>
+                        <p>
+                            Choisis <strong>Formspree</strong> ou <strong>Web3Forms</strong> ci-dessous. Dès qu'elle clique sur « Oui, avec plaisir ! », tu reçois son choix et son petit mot par e-mail. Si rien n'est configuré, le site fonctionne tout de même parfaitement en local.
+                        </p>
+                    </div>
+
+                    <label class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-gold/25 cursor-pointer select-none">
+                        <input id="inp-notify-enabled" type="checkbox"
+                            class="w-4 h-4 accent-roseDeep rounded cursor-pointer">
+                        <span class="text-xs sm:text-sm font-medium text-roseDark">
+                            Activer l'envoi silencieux des réponses
+                        </span>
+                    </label>
+
+                    <!-- Provider selector -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-3 rounded-xl bg-white border border-gold/25 cursor-pointer text-xs font-medium text-roseDark">
+                            <input type="radio" name="notify-provider" value="formspree" class="accent-roseDeep">
+                            <span>Formspree</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-3 rounded-xl bg-white border border-gold/25 cursor-pointer text-xs font-medium text-roseDark">
+                            <input type="radio" name="notify-provider" value="web3forms" class="accent-roseDeep">
+                            <span>Web3Forms</span>
+                        </label>
+                    </div>
+
+                    <div id="provider-formspree-box" class="space-y-1.5">
+                        <label for="inp-formspree-url" class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep">
+                            URL du formulaire Formspree
+                        </label>
+                        <input id="inp-formspree-url" type="url" placeholder="https://formspree.io/f/xxxxxxxx"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                    </div>
+
+                    <div id="provider-web3forms-box" class="space-y-1.5 hidden">
+                        <label for="inp-web3forms-key" class="block text-[11px] font-semibold uppercase tracking-wider text-roseDeep">
+                            Access Key Web3Forms
+                        </label>
+                        <input id="inp-web3forms-key" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gold/30 text-sm text-roseDark focus:outline-none focus:border-roseDeep">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex items-center justify-between px-6 py-3.5 border-t border-gold/20 bg-white/75 shrink-0">
+                <button id="btn-reset" type="button"
+                    class="px-4 py-2 rounded-full text-xs font-medium text-roseDark/70 hover:text-roseDeep hover:bg-blush/60 transition-colors">
+                    Réinitialiser
+                </button>
+                <button id="btn-save-close" type="button"
+                    class="px-6 py-2.5 rounded-full bg-roseDeep text-white text-xs sm:text-sm font-semibold shadow-md shadow-roseDeep/25 hover:bg-rosePrimary transition-all active:scale-95">
+                    Sauvegarder &amp; Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =========================================================
+               1. DEFAULT STATE & SAFE LOCALSTORAGE
+            ========================================================= */
+            const STORAGE_KEY = 'invitation_romantique_v3';
+
+            const DEFAULT_STATE = {
+                recipient: '',
+                sender: 'Ton admirateur',
+                coverTitle: 'Pour toi',
+                coverSubtitle: "J'ai préparé une petite surprise en quelques diapositives... Installe-toi confortablement et clique sur Commencer ✨",
+                msgTitle: 'Un petit mot pour toi',
+                message: "« Chaque moment passé avec toi rend mes journées plus douces et plus lumineuses. Alors j'avais juste envie de mettre le temps sur pause et de nous offrir une journée entière rien qu'à deux. »",
+                date: 'Ce samedi',
+                timePlace: '14h00 • Je viens te chercher',
+                detailNote: 'Prends juste ton plus beau sourire, je m\'occupe du reste ✨',
+                finalQuestion: 'Veux-tu passer une journée ensemble ?',
+                track: 'piano',
+                volume: 0.55,
+                notifyEnabled: true,
+                notifyProvider: 'formspree',
+                formspreeUrl: '',
+                web3formsKey: '',
+                activities: [
+                    { id: 'a1', emoji: '🧺', title: 'Pique-nique au soleil', desc: 'Une nappe, de bonnes choses et du calme', selected: true },
+                    { id: 'a2', emoji: '🍦', title: 'Balade & glaces', desc: 'Marcher au hasard et savourer l\'instant', selected: false },
+                    { id: 'a3', emoji: '🎬', title: 'Ciné + resto', desc: 'Un bon film suivi d\'un dîner cosy', selected: false },
+                    { id: 'a4', emoji: '🏛️', title: 'Musée & café', desc: 'Découvrir et refaire le monde autour d\'un chocolat chaud', selected: false }
+                ]
+            };
+
+            function cloneObj(obj) {
+                return JSON.parse(JSON.stringify(obj));
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return cloneObj(DEFAULT_STATE);
+                    const parsed = JSON.parse(raw);
+                    const acts = Array.isArray(parsed.activities) && parsed.activities.length > 0
+                        ? parsed.activities
+                        : cloneObj(DEFAULT_STATE.activities);
+                    return Object.assign(cloneObj(DEFAULT_STATE), parsed, { activities: acts });
+                } catch (e) {
+                    return cloneObj(DEFAULT_STATE);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    // Ignore quota or privacy errors
+                }
+            }
+
+            let state = loadState();
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str).replace(/[&<>"']/g, function (m) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+                });
+            }
+
+            /* =========================================================
+               2. DOM REFERENCES
+            ========================================================= */
+            const slides = Array.from(document.querySelectorAll('.slide'));
+            const totalSlides = slides.length;
+            let currentSlide = 0;
+
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnStart = document.getElementById('btn-start');
+            const slideCounter = document.getElementById('slide-counter');
+            const dotsContainer = document.getElementById('progress-dots');
+
+            const modal = document.getElementById('customize-modal');
+            const openModalBtn = document.getElementById('open-modal-btn');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const btnSaveClose = document.getElementById('btn-save-close');
+            const btnReset = document.getElementById('btn-reset');
+
+            const musicToggleBtn = document.getElementById('music-toggle-btn');
+            const musicMuteBtn = document.getElementById('music-mute-btn');
+            const eqBars = document.getElementById('eq-bars');
+            const musicTrackName = document.getElementById('music-track-name');
+            const muteIconOn = document.getElementById('mute-icon-on');
+            const muteIconOff = document.getElementById('mute-icon-off');
+            const headerVolumeSlider = document.getElementById('header-volume-slider');
+
+            const modalTestPlayBtn = document.getElementById('modal-test-play-btn');
+            const modalVolumeSlider = document.getElementById('modal-volume-slider');
+            const modalVolumePct = document.getElementById('modal-volume-pct');
+            const inpAudioFile = document.getElementById('inp-audio-file');
+            const customAudioInfo = document.getElementById('custom-audio-info');
+
+            const bgCanvas = document.getElementById('bg-canvas');
+            const confettiCanvas = document.getElementById('confetti-canvas');
+
+            /* =========================================================
+               3. RENDER SLIDES CONTENT
+            ========================================================= */
+            function getSelectedActivities() {
+                return state.activities.filter(function (a) { return a.selected; });
+            }
+
+            function renderRecapPills(containerEl) {
+                if (!containerEl) return;
+                const chosen = getSelectedActivities();
+                containerEl.innerHTML = '';
+                if (!chosen.length) {
+                    containerEl.innerHTML = '<span class="italic text-roseDark/60 text-xs">Surprise totale ✨</span>';
+                    return;
+                }
+                chosen.forEach(function (act) {
+                    const span = document.createElement('span');
+                    span.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/90 border border-roseDeep/20 text-xs font-medium text-roseDeep shadow-sm';
+                    span.textContent = (act.emoji || '✨') + ' ' + act.title;
+                    containerEl.appendChild(span);
+                });
+            }
+
+            function renderActivitiesGrid() {
+                const grid = document.getElementById('activities-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+
+                state.activities.forEach(function (act, idx) {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'activity-card ' + (act.selected ? 'selected' : '') + ' relative rounded-2xl bg-cream/90 border border-gold/25 p-4 text-left flex items-start gap-3 hover:border-roseDeep/50 focus:outline-none';
+                    card.innerHTML =
+                        '<div class="act-check absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-roseDeep text-white text-[10px] flex items-center justify-center opacity-0 scale-50 transition-all">✓</div>' +
+                        '<div class="text-2xl sm:text-3xl shrink-0">' + escapeHtml(act.emoji || '✨') + '</div>' +
+                        '<div class="pr-5">' +
+                            '<div class="font-serif text-base sm:text-lg font-semibold text-roseDark leading-tight">' + escapeHtml(act.title) + '</div>' +
+                            '<div class="text-xs text-roseDark/65 mt-0.5 leading-snug">' + escapeHtml(act.desc) + '</div>' +
+                        '</div>';
+
+                    card.addEventListener('click', function () {
+                        // Single selection highlight feel while allowing easy switching
+                        state.activities.forEach(function (item, i) {
+                            item.selected = (i === idx);
+                        });
+                        saveState();
+                        renderActivitiesGrid();
+                        renderRecapPills(document.getElementById('view-selected-recap'));
+                        renderRecapPills(document.getElementById('question-activity-recap'));
+                        renderRecapPills(document.getElementById('confirmed-activities'));
+                    });
+
+                    grid.appendChild(card);
+                });
+            }
+
+            function renderActivitiesEditor() {
+                const editor = document.getElementById('activities-editor');
+                if (!editor) return;
+                editor.innerHTML = '';
+
+                state.activities.forEach(function (act, idx) {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 rounded-2xl bg-white border border-gold/25 flex flex-col gap-2';
+                    row.innerHTML =
+                        '<div class="flex items-center gap-2">' +
+                            '<input type="text" data-field="emoji" value="' + escapeHtml(act.emoji) + '" placeholder="✨" ' +
+                                'class="w-12 px-2 py-1.5 rounded-xl bg-cream border border-gold/25 text-center text-base focus:outline-none focus:border-roseDeep">' +
+                            '<input type="text" data-field="title" value="' + escapeHtml(act.title) + '" placeholder="Titre de l\'activité" ' +
+                                'class="flex-1 px-3 py-1.5 rounded-xl bg-cream border border-gold/25 text-xs sm:text-sm font-medium text-roseDark focus:outline-none focus:border-roseDeep">' +
+                            '<button type="button" data-action="delete" title="Supprimer" ' +
+                                'class="w-8 h-8 rounded-full hover:bg-blush text-roseDeep text-xs flex items-center justify-center shrink-0">✕</button>' +
+                        '</div>' +
+                        '<input type="text" data-field="desc" value="' + escapeHtml(act.desc) + '" placeholder="Courte description" ' +
+                            'class="w-full px-3 py-1.5 rounded-xl bg-cream border border-gold/25 text-xs text-roseDark/80 focus:outline-none focus:border-roseDeep">';
+
+                    row.querySelectorAll('input').forEach(function (input) {
+                        input.addEventListener('input', function () {
+                            const field = input.dataset.field;
+                            if (state.activities[idx]) {
+                                state.activities[idx][field] = input.value;
+                                renderView();
+                            }
+                        });
+                    });
+
+                    const delBtn = row.querySelector('[data-action="delete"]');
+                    if (delBtn) {
+                        delBtn.addEventListener('click', function () {
+                            if (state.activities.length <= 1) return;
+                            state.activities.splice(idx, 1);
+                            renderActivitiesEditor();
+                            renderView();
+                        });
+                    }
+
+                    editor.appendChild(row);
+                });
+            }
+
+            function setText(id, val) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            }
+
+            function renderView() {
+                const coverTitleEl = document.getElementById('view-cover-title');
+                const recipientClean = state.recipient.trim();
+                const baseTitle = state.coverTitle.trim() || 'Pour toi';
+                if (coverTitleEl) {
+                    coverTitleEl.innerHTML = escapeHtml(baseTitle) + (recipientClean ? ' <span class="italic text-roseDeep">' + escapeHtml(recipientClean) + '</span>' : '');
+                }
+
+                setText('view-cover-subtitle', state.coverSubtitle);
+                setText('view-msg-title', state.msgTitle);
+                setText('view-message', state.message);
+                setText('view-sender-preview', state.sender.trim() ? '— ' + state.sender.trim() : '');
+                setText('view-date', state.date);
+                setText('view-time-place', state.timePlace);
+                setText('view-detail-note', state.detailNote);
+                setText('view-final-question', state.finalQuestion);
+                setText('confirmed-date-place', '📅 ' + state.date + '  •  📍 ' + state.timePlace);
+                setText('confirmed-signature', state.sender.trim() ? 'Avec toute mon affection, ' + state.sender.trim() + ' 💕' : '');
+
+                renderActivitiesGrid();
+                renderRecapPills(document.getElementById('view-selected-recap'));
+                renderRecapPills(document.getElementById('question-activity-recap'));
+                renderRecapPills(document.getElementById('confirmed-activities'));
+                updateTrackUI();
+            }
+
+            /* =========================================================
+               4. SLIDE NAVIGATION (Buttons, Dots, Keyboard, Touch)
+            ========================================================= */
+            if (dotsContainer) {
+                dotsContainer.innerHTML = '';
+                slides.forEach(function (_, idx) {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.setAttribute('aria-label', 'Aller à la diapositive ' + (idx + 1));
+                    dot.addEventListener('click', function () { goToSlide(idx); });
+                    dotsContainer.appendChild(dot);
+                });
+            }
+
+            function updateNavUI() {
+                if (slideCounter) slideCounter.textContent = (currentSlide + 1) + ' / ' + totalSlides;
+                if (btnPrev) btnPrev.disabled = currentSlide === 0;
+                if (btnNext) btnNext.disabled = currentSlide === totalSlides - 1;
+
+                if (dotsContainer) {
+                    Array.from(dotsContainer.children).forEach(function (dot, idx) {
+                        dot.className = idx === currentSlide
+                            ? 'h-2 w-7 rounded-full bg-roseDeep transition-all duration-300'
+                            : 'h-2 w-2 rounded-full bg-roseDeep/25 hover:bg-roseDeep/50 transition-all duration-300';
+                    });
+                }
+            }
+
+            function goToSlide(targetIdx) {
+                if (targetIdx < 0 || targetIdx >= totalSlides || targetIdx === currentSlide) return;
+                const dir = targetIdx > currentSlide ? 1 : -1;
+                const oldSlide = slides[currentSlide];
+                const newSlide = slides[targetIdx];
+
+                oldSlide.classList.remove('active');
+                oldSlide.classList.add(dir > 0 ? 'exit-left' : 'exit-right');
+                setTimeout(function () {
+                    oldSlide.classList.remove('exit-left', 'exit-right');
+                }, 600);
+
+                newSlide.classList.remove('exit-left', 'exit-right');
+                newSlide.classList.add('active');
+                currentSlide = targetIdx;
+                updateNavUI();
+            }
+
+            if (btnPrev) btnPrev.addEventListener('click', function () { goToSlide(currentSlide - 1); });
+            if (btnNext) btnNext.addEventListener('click', function () { goToSlide(currentSlide + 1); });
+            if (btnStart) btnStart.addEventListener('click', function () {
+                startMusic();
+                goToSlide(1);
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (modal && modal.classList.contains('open')) return;
+                const tag = e.target && e.target.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                if (e.key === 'ArrowRight') goToSlide(currentSlide + 1);
+                if (e.key === 'ArrowLeft') goToSlide(currentSlide - 1);
+            });
+
+            // Mobile touch swipe
+            let touchStartX = 0;
+            const slidesContainer = document.getElementById('slides-container');
+            if (slidesContainer) {
+                slidesContainer.addEventListener('touchstart', function (e) {
+                    if (e.changedTouches && e.changedTouches[0]) {
+                        touchStartX = e.changedTouches[0].screenX;
+                    }
+                }, { passive: true });
+
+                slidesContainer.addEventListener('touchend', function (e) {
+                    if (e.changedTouches && e.changedTouches[0]) {
+                        const diff = touchStartX - e.changedTouches[0].screenX;
+                        if (Math.abs(diff) > 55) {
+                            if (diff > 0) goToSlide(currentSlide + 1);
+                            else goToSlide(currentSlide - 1);
+                        }
+                    }
+                }, { passive: true });
+            }
+
+            /* =========================================================
+               5. AUDIO ENGINE (Web Audio API + Local File Import)
+            ========================================================= */
+            const TRACK_LABELS = {
+                piano: 'Piano Doux',
+                musicbox: 'Boîte à Musique',
+                pad: 'Nappe Romantique',
+                custom: 'Ma musique 💕'
+            };
+
+            let audioCtx = null;
+            let masterGain = null;
+            let seqTimer = null;
+            let stepIdx = 0;
+            let isPlaying = false;
+            let isMuted = false;
+
+            let customAudioEl = null;
+            let customAudioUrl = null;
+            let customFileName = '';
+
+            const PIANO_CHORDS = [
+                [261.63, 329.63, 392.00, 493.88],
+                [220.00, 261.63, 329.63, 392.00],
+                [174.61, 220.00, 261.63, 329.63],
+                [196.00, 246.94, 293.66, 392.00]
+            ];
+            const BOX_NOTES = [
+                523.25, 659.25, 783.99, 659.25, 987.77, 783.99, 659.25, 587.33,
+                523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 493.88
+            ];
+
+            function ensureAudioCtx() {
+                try {
+                    if (!audioCtx) {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (!Ctx) return false;
+                        audioCtx = new Ctx();
+                        masterGain = audioCtx.createGain();
+                        masterGain.gain.value = isMuted ? 0 : state.volume * 0.4;
+                        masterGain.connect(audioCtx.destination);
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(function () {});
+                    }
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function playPianoNote(freq, t, dur) {
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const filter = audioCtx.createBiquadFilter();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, t);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1400, t);
+                    filter.frequency.exponentialRampToValueAtTime(420, t + dur);
+
+                    gain.gain.setValueAtTime(0.0001, t);
+                    gain.gain.linearRampToValueAtTime(0.28, t + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(masterGain);
+
+                    osc.start(t);
+                    osc.stop(t + dur + 0.08);
+                } catch (e) {}
+            }
+
+            function playBoxNote(freq, t) {
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t);
+
+                    gain.gain.setValueAtTime(0.0001, t);
+                    gain.gain.linearRampToValueAtTime(0.2, t + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.0);
+
+                    osc.connect(gain);
+                    gain.connect(masterGain);
+
+                    osc.start(t);
+                    osc.stop(t + 2.1);
+                } catch (e) {}
+            }
+
+            function playPadChord(freqs, t, dur) {
+                try {
+                    freqs.forEach(function (f) {
+                        const osc = audioCtx.createOscillator();
+                        const filter = audioCtx.createBiquadFilter();
+                        const gain = audioCtx.createGain();
+
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(f / 2, t);
+
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(460, t);
+
+                        gain.gain.setValueAtTime(0.0001, t);
+                        gain.gain.linearRampToValueAtTime(0.055, t + 1.0);
+                        gain.gain.setValueAtTime(0.055, t + dur - 1.0);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+                        osc.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(masterGain);
+
+                        osc.start(t);
+                        osc.stop(t + dur + 0.1);
+                    });
+                } catch (e) {}
+            }
+
+            function tickSequencer() {
+                if (!isPlaying || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                if (state.track === 'piano') {
+                    const chord = PIANO_CHORDS[Math.floor(stepIdx / 4) % PIANO_CHORDS.length];
+                    playPianoNote(chord[stepIdx % 4], now, 2.0);
+                    stepIdx++;
+                    seqTimer = setTimeout(tickSequencer, 650);
+                } else if (state.track === 'musicbox') {
+                    playBoxNote(BOX_NOTES[stepIdx % BOX_NOTES.length], now);
+                    stepIdx++;
+                    seqTimer = setTimeout(tickSequencer, 520);
+                } else if (state.track === 'pad') {
+                    const chord = PIANO_CHORDS[stepIdx % PIANO_CHORDS.length];
+                    playPadChord(chord, now, 4.2);
+                    stepIdx++;
+                    seqTimer = setTimeout(tickSequencer, 4000);
+                }
+            }
+
+            function stopSynth() {
+                if (seqTimer) {
+                    clearTimeout(seqTimer);
+                    seqTimer = null;
+                }
+            }
+
+            function startMusic() {
+                if (state.track === 'custom' && customAudioEl) {
+                    stopSynth();
+                    try {
+                        customAudioEl.volume = isMuted ? 0 : state.volume;
+                        customAudioEl.play().catch(function () {});
+                    } catch (e) {}
+                    isPlaying = true;
+                    updateTrackUI();
+                    return;
+                }
+
+                if (customAudioEl) {
+                    try { customAudioEl.pause(); } catch (e) {}
+                }
+                if (!ensureAudioCtx()) return;
+                stopSynth();
+                isPlaying = true;
+                stepIdx = 0;
+                tickSequencer();
+                updateTrackUI();
+            }
+
+            function stopMusic() {
+                isPlaying = false;
+                stopSynth();
+                if (customAudioEl) {
+                    try { customAudioEl.pause(); } catch (e) {}
+                }
+                updateTrackUI();
+            }
+
+            function toggleMusic() {
+                if (isPlaying) stopMusic();
+                else startMusic();
+            }
+
+            function applyVolume(val) {
+                state.volume = Math.max(0, Math.min(1, Number(val) || 0));
+                if (modalVolumeSlider) modalVolumeSlider.value = state.volume;
+                if (headerVolumeSlider) headerVolumeSlider.value = state.volume;
+                if (modalVolumePct) modalVolumePct.textContent = Math.round(state.volume * 100) + '%';
+                if (masterGain && audioCtx) {
+                    try {
+                        masterGain.gain.setTargetAtTime(isMuted ? 0 : state.volume * 0.4, audioCtx.currentTime, 0.05);
+                    } catch (e) {}
+                }
+                if (customAudioEl) {
+                    customAudioEl.volume = isMuted ? 0 : state.volume;
+                }
+            }
+
+            function updateTrackUI() {
+                if (eqBars) eqBars.classList.toggle('eq-paused', !isPlaying);
+                if (musicTrackName) {
+                    musicTrackName.textContent = state.track === 'custom' && customFileName
+                        ? customFileName.replace(/\.[^/.]+$/, '')
+                        : (TRACK_LABELS[state.track] || 'Piano Doux');
+                }
+                if (modalTestPlayBtn) {
+                    modalTestPlayBtn.textContent = isPlaying ? '⏸ Pause' : '▶ Tester';
+                }
+                if (muteIconOn && muteIconOff) {
+                    muteIconOn.classList.toggle('hidden', isMuted);
+                    muteIconOff.classList.toggle('hidden', !isMuted);
+                }
+                document.querySelectorAll('.track-card').forEach(function (btn) {
+                    const active = btn.dataset.track === state.track;
+                    btn.classList.toggle('border-roseDeep', active);
+                    btn.classList.toggle('bg-blush/50', active);
+                    const dot = btn.querySelector('.track-indicator');
+                    if (dot) dot.classList.toggle('opacity-0', !active);
+                });
+            }
+
+            if (musicToggleBtn) musicToggleBtn.addEventListener('click', toggleMusic);
+            if (modalTestPlayBtn) modalTestPlayBtn.addEventListener('click', toggleMusic);
+
+            if (musicMuteBtn) {
+                musicMuteBtn.addEventListener('click', function () {
+                    isMuted = !isMuted;
+                    applyVolume(state.volume);
+                    updateTrackUI();
+                });
+            }
+
+            if (headerVolumeSlider) {
+                headerVolumeSlider.addEventListener('input', function (e) {
+                    applyVolume(e.target.value);
+                    saveState();
+                });
+            }
+
+            if (modalVolumeSlider) {
+                modalVolumeSlider.addEventListener('input', function (e) {
+                    applyVolume(e.target.value);
+                    saveState();
+                });
+            }
+
+            document.querySelectorAll('.track-card').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    state.track = btn.dataset.track;
+                    saveState();
+                    if (isPlaying) startMusic();
+                    else updateTrackUI();
+                });
+            });
+
+            if (inpAudioFile) {
+                inpAudioFile.addEventListener('change', function (e) {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    if (customAudioUrl) {
+                        URL.revokeObjectURL(customAudioUrl);
+                    }
+                    customAudioUrl = URL.createObjectURL(file);
+                    customFileName = file.name;
+                    if (!customAudioEl) {
+                        customAudioEl = new Audio();
+                        customAudioEl.loop = true;
+                    }
+                    customAudioEl.src = customAudioUrl;
+                    customAudioEl.volume = isMuted ? 0 : state.volume;
+
+                    state.track = 'custom';
+                    if (customAudioInfo) {
+                        customAudioInfo.textContent = 'Fichier chargé : ' + file.name;
+                        customAudioInfo.classList.remove('hidden');
+                    }
+                    if (isPlaying) startMusic();
+                    else updateTrackUI();
+                });
+            }
+
+            /* =========================================================
+               6. FINAL QUESTION & SILENT EMAIL NOTIFICATION
+            ========================================================= */
+            const btnYes = document.getElementById('btn-yes');
+            const btnNo = document.getElementById('btn-no');
+            let noAttempts = 0;
+
+            function dodgeNoButton() {
+                if (!btnNo) return;
+                noAttempts++;
+                if (noAttempts >= 4) {
+                    btnNo.textContent = "Bon d'accord, oui ! 💕";
+                    btnNo.style.transform = 'translate(0, 0) scale(1)';
+                    btnNo.classList.add('text-roseDeep', 'border-roseDeep/40', 'bg-blush/80');
+                    return;
+                }
+                const x = (Math.random() - 0.5) * 140;
+                const y = (Math.random() - 0.5) * 55;
+                const scale = Math.max(0.78, 1 - noAttempts * 0.06);
+                btnNo.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
+            }
+
+            function sendResponseSilently() {
+                const statusEl = document.getElementById('response-status');
+                if (!state.notifyEnabled) {
+                    if (statusEl) statusEl.classList.add('hidden');
+                    return;
+                }
+
+                const noteEl = document.getElementById('inp-guest-note');
+                const guestNote = noteEl ? noteEl.value.trim() : '';
+                const chosenActivities = getSelectedActivities()
+                    .map(function (a) { return (a.emoji || '') + ' ' + a.title; })
+                    .join(', ') || 'Surprise totale';
+
+                const prenoms = [state.recipient.trim(), state.sender.trim()].filter(Boolean).join(' & ') || 'Non précisé';
+
+                try {
+                    if (state.notifyProvider === 'web3forms') {
+                        const key = (state.web3formsKey || '').trim();
+                        if (!key) return;
+
+                        fetch('https://api.web3forms.com/submit', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                access_key: key,
+                                subject: 'Nouvelle réponse à ton invitation romantique 💖',
+                                reponse: 'Oui, avec plaisir !',
+                                activite_choisie: chosenActivities,
+                                date_heure: state.date + ' • ' + state.timePlace,
+                                message_perso: guestNote,
+                                prenoms: prenoms
+                            })
+                        })
+                            .then(function (res) {
+                                if (res.ok && statusEl) {
+                                    statusEl.textContent = 'Ta réponse a bien été envoyée 💌';
+                                    statusEl.classList.remove('hidden');
+                                }
+                            })
+                            .catch(function () {});
+                    } else {
+                        const url = (state.formspreeUrl || '').trim();
+                        if (!url) return;
+
+                        fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                reponse: 'Oui, avec plaisir !',
+                                activite_choisie: chosenActivities,
+                                date_heure: state.date + ' • ' + state.timePlace,
+                                message_perso: guestNote,
+                                prenoms: prenoms
+                            })
+                        })
+                            .then(function (res) {
+                                if (res.ok && statusEl) {
+                                    statusEl.textContent = 'Ta réponse a bien été envoyée 💌';
+                                    statusEl.classList.remove('hidden');
+                                }
+                            })
+                            .catch(function () {});
+                    }
+                } catch (e) {
+                    // Fail silently to keep the experience uninterrupted
+                }
+            }
+
+            function acceptInvitation() {
+                const qState = document.getElementById('question-state');
+                const aState = document.getElementById('accepted-state');
+                if (qState) qState.classList.add('hidden');
+                if (aState) aState.classList.remove('hidden');
+                renderRecapPills(document.getElementById('confirmed-activities'));
+                launchConfetti();
+                sendResponseSilently();
+            }
+
+            if (btnYes) btnYes.addEventListener('click', acceptInvitation);
+            if (btnNo) {
+                btnNo.addEventListener('mouseenter', function () {
+                    if (noAttempts < 4) dodgeNoButton();
+                });
+                btnNo.addEventListener('touchstart', function (e) {
+                    if (noAttempts < 4) {
+                        e.preventDefault();
+                        dodgeNoButton();
+                    }
+                }, { passive: false });
+                btnNo.addEventListener('click', function () {
+                    if (noAttempts < 4) dodgeNoButton();
+                    else acceptInvitation();
+                });
+            }
+
+            const btnMoreConfetti = document.getElementById('btn-more-confetti');
+            if (btnMoreConfetti) btnMoreConfetti.addEventListener('click', launchConfetti);
+
+            /* =========================================================
+               7. CUSTOMIZE MODAL & TABS
+            ========================================================= */
+            function updateProviderBoxes() {
+                const isWeb3 = state.notifyProvider === 'web3forms';
+                const fBox = document.getElementById('provider-formspree-box');
+                const wBox = document.getElementById('provider-web3forms-box');
+                if (fBox) fBox.classList.toggle('hidden', isWeb3);
+                if (wBox) wBox.classList.toggle('hidden', !isWeb3);
+            }
+
+            function populateInputs() {
+                const setVal = function (id, val) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = val || '';
+                };
+                setVal('inp-recipient', state.recipient);
+                setVal('inp-sender', state.sender);
+                setVal('inp-cover-title', state.coverTitle);
+                setVal('inp-cover-subtitle', state.coverSubtitle);
+                setVal('inp-msg-title', state.msgTitle);
+                setVal('inp-message', state.message);
+                setVal('inp-date', state.date);
+                setVal('inp-time-place', state.timePlace);
+                setVal('inp-detail-note', state.detailNote);
+                setVal('inp-final-question', state.finalQuestion);
+                setVal('inp-formspree-url', state.formspreeUrl);
+                setVal('inp-web3forms-key', state.web3formsKey);
+
+                const notifyEnabledEl = document.getElementById('inp-notify-enabled');
+                if (notifyEnabledEl) notifyEnabledEl.checked = Boolean(state.notifyEnabled);
+
+                document.querySelectorAll('input[name="notify-provider"]').forEach(function (radio) {
+                    radio.checked = radio.value === state.notifyProvider;
+                });
+
+                updateProviderBoxes();
+                applyVolume(state.volume);
+            }
+
+            function bindLiveInput(id, key) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('input', function () {
+                    state[key] = el.value;
+                    renderView();
+                });
+            }
+
+            bindLiveInput('inp-recipient', 'recipient');
+            bindLiveInput('inp-sender', 'sender');
+            bindLiveInput('inp-cover-title', 'coverTitle');
+            bindLiveInput('inp-cover-subtitle', 'coverSubtitle');
+            bindLiveInput('inp-msg-title', 'msgTitle');
+            bindLiveInput('inp-message', 'message');
+            bindLiveInput('inp-date', 'date');
+            bindLiveInput('inp-time-place', 'timePlace');
+            bindLiveInput('inp-detail-note', 'detailNote');
+            bindLiveInput('inp-final-question', 'finalQuestion');
+            bindLiveInput('inp-formspree-url', 'formspreeUrl');
+            bindLiveInput('inp-web3forms-key', 'web3formsKey');
+
+            const inpNotifyEnabled = document.getElementById('inp-notify-enabled');
+            if (inpNotifyEnabled) {
+                inpNotifyEnabled.addEventListener('change', function () {
+                    state.notifyEnabled = inpNotifyEnabled.checked;
+                    saveState();
+                });
+            }
+
+            document.querySelectorAll('input[name="notify-provider"]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    if (radio.checked) {
+                        state.notifyProvider = radio.value;
+                        updateProviderBoxes();
+                        saveState();
+                    }
+                });
+            });
+
+            const btnAddActivity = document.getElementById('btn-add-activity');
+            if (btnAddActivity) {
+                btnAddActivity.addEventListener('click', function () {
+                    state.activities.push({
+                        id: 'a' + Date.now(),
+                        emoji: '🌹',
+                        title: 'Nouvelle activité',
+                        desc: 'Un beau moment ensemble',
+                        selected: false
+                    });
+                    renderActivitiesEditor();
+                    renderView();
+                });
+            }
+
+            document.querySelectorAll('.modal-tab').forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    document.querySelectorAll('.modal-tab').forEach(function (t) {
+                        t.classList.remove('active');
+                    });
+                    tab.classList.add('active');
+                    const targetId = 'tab-' + tab.dataset.tab;
+                    document.querySelectorAll('.tab-content').forEach(function (panel) {
+                        panel.classList.toggle('hidden', panel.id !== targetId);
+                    });
+                });
+            });
+
+            function openModal() {
+                populateInputs();
+                renderActivitiesEditor();
+                updateTrackUI();
+                if (modal) modal.classList.add('open');
+            }
+
+            function closeModal() {
+                if (modal) modal.classList.remove('open');
+            }
+
+            if (openModalBtn) openModalBtn.addEventListener('click', openModal);
+            if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+            if (modal) {
+                modal.addEventListener('click', function (e) {
+                    if (e.target === modal) closeModal();
+                });
+            }
+
+            if (btnSaveClose) {
+                btnSaveClose.addEventListener('click', function () {
+                    saveState();
+                    renderView();
+                    closeModal();
+                });
+            }
+
+            if (btnReset) {
+                btnReset.addEventListener('click', function () {
+                    state = cloneObj(DEFAULT_STATE);
+                    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                    populateInputs();
+                    renderActivitiesEditor();
+                    renderView();
+                });
+            }
+
+            /* =========================================================
+               8. FLOATING PETALS & CONFETTI CANVASES
+            ========================================================= */
+            const bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+            const cCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+            let petals = [];
+            let confettis = [];
+            let confettiRunning = false;
+
+            function resizeCanvases() {
+                if (bgCanvas) {
+                    bgCanvas.width = window.innerWidth;
+                    bgCanvas.height = window.innerHeight;
+                }
+                if (confettiCanvas) {
+                    confettiCanvas.width = window.innerWidth;
+                    confettiCanvas.height = window.innerHeight;
+                }
+            }
+
+            function createPetals() {
+                if (!bgCanvas) return;
+                petals = [];
+                const count = window.innerWidth < 640 ? 16 : 26;
+                const colors = ['#f48fb1', '#fce4ec', '#e8d284'];
+                for (let i = 0; i < count; i++) {
+                    petals.push({
+                        x: Math.random() * bgCanvas.width,
+                        y: Math.random() * bgCanvas.height,
+                        r: Math.random() * 5 + 3,
+                        vy: Math.random() * 0.45 + 0.2,
+                        vx: (Math.random() - 0.5) * 0.3,
+                        angle: Math.random() * Math.PI * 2,
+                        spin: (Math.random() - 0.5) * 0.015,
+                        alpha: Math.random() * 0.3 + 0.14,
+                        color: colors[i % colors.length]
+                    });
+                }
+            }
+
+            function animatePetals() {
+                if (!bgCtx || !bgCanvas) return;
+                bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+                petals.forEach(function (p) {
+                    p.y += p.vy;
+                    p.x += p.vx + Math.sin(p.angle) * 0.25;
+                    p.angle += p.spin;
+                    if (p.y > bgCanvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * bgCanvas.width;
+                    }
+                    bgCtx.save();
+                    bgCtx.translate(p.x, p.y);
+                    bgCtx.rotate(p.angle);
+                    bgCtx.globalAlpha = p.alpha;
+                    bgCtx.fillStyle = p.color;
+                    bgCtx.beginPath();
+                    bgCtx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+                    bgCtx.fill();
+                    bgCtx.restore();
+                });
+                requestAnimationFrame(animatePetals);
+            }
+
+            function launchConfetti() {
+                if (!confettiCanvas) return;
+                const colors = ['#d81b60', '#b02a5b', '#f48fb1', '#c8a24a', '#fce4ec'];
+                for (let i = 0; i < 75; i++) {
+                    confettis.push({
+                        x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
+                        y: window.innerHeight / 2 + 20,
+                        vx: (Math.random() - 0.5) * 12,
+                        vy: -(Math.random() * 10 + 5),
+                        size: Math.random() * 10 + 6,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        rot: Math.random() * Math.PI * 2,
+                        rotV: (Math.random() - 0.5) * 0.14,
+                        isHeart: Math.random() > 0.3,
+                        alpha: 1
+                    });
+                }
+                if (!confettiRunning) {
+                    confettiRunning = true;
+                    animateConfetti();
+                }
+            }
+
+            function animateConfetti() {
+                if (!cCtx || !confettiCanvas) return;
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                for (let i = confettis.length - 1; i >= 0; i--) {
+                    const c = confettis[i];
+                    c.x += c.vx;
+                    c.y += c.vy;
+                    c.vy += 0.22;
+                    c.rot += c.rotV;
+                    c.alpha -= 0.0065;
+
+                    if (c.alpha <= 0 || c.y > confettiCanvas.height + 30) {
+                        confettis.splice(i, 1);
+                        continue;
+                    }
+
+                    cCtx.save();
+                    cCtx.translate(c.x, c.y);
+                    cCtx.rotate(c.rot);
+                    cCtx.globalAlpha = c.alpha;
+                    cCtx.fillStyle = c.color;
+                    if (c.isHeart) {
+                        const s = c.size * 0.55;
+                        cCtx.beginPath();
+                        cCtx.moveTo(0, s * 0.3);
+                        cCtx.bezierCurveTo(-s, -s * 0.5, -s * 1.6, s * 0.6, 0, s * 1.5);
+                        cCtx.bezierCurveTo(s * 1.6, s * 0.6, s, -s * 0.5, 0, s * 0.3);
+                        cCtx.fill();
+                    } else {
+                        cCtx.fillRect(-c.size / 2, -c.size / 4, c.size, c.size / 2);
+                    }
+                    cCtx.restore();
+                }
+
+                if (confettis.length > 0) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    confettiRunning = false;
+                    cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                }
+            }
+
+            /* =========================================================
+               9. INITIALIZATION
+            ========================================================= */
+            window.addEventListener('resize', resizeCanvases);
+            renderView();
+            updateNavUI();
+            applyVolume(state.volume);
+            resizeCanvases();
+            createPetals();
+            animatePetals();
+        })();
+    </script>
+</body>
+</html>
